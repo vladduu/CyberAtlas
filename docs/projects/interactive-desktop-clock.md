@@ -1,450 +1,247 @@
 ---
 sidebar_position: 3
 title: Interactive Desktop Clock
-description: An Arduino Nano desktop clock with environmental monitoring, proximity-triggered OLED interaction, and automatic display standby.
+description: An Arduino Nano and ESP32 desktop clock with sensor monitoring, OLED animations, and a local Wi-Fi dashboard.
 ---
 
 # Interactive Desktop Clock
 
-An interactive desktop clock built around an Arduino Nano, combining a real-time clock, temperature and humidity monitoring, ultrasonic distance measurement, and two displays.
+A desktop clock that combines an Arduino Nano, an ESP32, two displays, environmental sensors, and a local Wi-Fi dashboard. The Nano reads the sensors and controls the LCD and OLED. The ESP32 receives the Nano's data over UART, hosts a dashboard, and relays display commands back to the Nano.
 
-A 16×2 LCD continuously displays the date and time. A separate OLED shows an animated face with blinking eyes. When a change in distance is detected in front of the ultrasonic sensor, the OLED switches to temperature and humidity readings, then returns to the animated face.
+The LCD continuously shows the date and time. The OLED cycles through animations, displays temperature and humidity when movement is detected, and turns off after five minutes without movement. The dashboard shows live readings and recent graphs, and lets a phone or computer on the same Wi-Fi network control the OLED.
 
-After five minutes without detected movement, the OLED turns black while the LCD continues displaying the date and time.
+## What's new
 
-The electronics are assembled on a soldered prototyping board and mounted inside a handmade metal frame.
-
-## Description
-
-The project combines a conventional desktop clock with a small interactive interface.
-
-Instead of displaying all information continuously on one screen, the system separates information into two roles:
-
-- The LCD provides persistent date and time information.
-- The OLED provides animation and context-dependent environmental readings.
-
-The HC-SR04 measures the distance to objects in front of the clock. The firmware compares consecutive valid measurements and interprets a sufficiently large change as movement.
-
-A stationary object does not continuously trigger the temperature screen. Moving the object again can trigger another interaction.
-
-The firmware is written in Arduino C++ using Arduino IDE.
-
-## Motivation
-
-The project started as a practical exercise in combining multiple peripherals with an Arduino Nano.
-
-The goal was to build a useful desktop device while learning how to:
-
-- Read and initialize a real-time clock.
-- Connect a parallel character LCD.
-- Read a digital temperature and humidity sensor.
-- Draw graphics and animations on an I²C OLED.
-- Use ultrasonic distance measurements for interaction.
-- Coordinate several timed behaviors in one program.
-- Move from temporary wiring to a soldered assembly.
-- Design and assemble a physical frame.
-
-The result is a standalone desktop clock with an animated interface and environmental monitoring.
+The first version used a single Nano. The current build adds an ESP32 as a Wi-Fi and dashboard bridge. Sensor readings and display behavior remain on the Nano, so the clock's core functions continue if the ESP32 is disconnected. The ESP32 keeps a short sensor history in RAM and serves the dashboard over the local network.
 
 ## Features
 
-- Continuous date display in `DD/MM/YYYY` format.
-- Continuous time display in `HH:MM:SS` format.
-- DS1302 real-time clock with a backup battery.
-- Temperature and humidity readings from a DHT11.
-- OLED face with periodically blinking eyes.
-- Proximity interaction based on changes in measured distance.
-- Environmental readings displayed for 10 seconds after movement.
-- Automatic return to the animated face.
-- Black OLED standby screen after five minutes without movement.
-- Automatic OLED wake-up when movement is detected again.
-- Adjustable software temperature offset.
-- USB-powered operation.
+- DS1302 real-time clock and 16×2 LCD for date and time.
+- DHT11 temperature and humidity readings.
+- HC-SR04 distance sensing and movement detection based on changes in distance.
+- 128×64 SSD1306 OLED with Eyes, Looking eyes, Heart, Ball, Stars, Big clock, and Auto modes.
+- Temperature and humidity view triggered by movement, plus manual display controls.
+- OLED standby after five minutes without movement; the LCD and Nano remain active.
+- Optional animation lock to keep the selected animation on screen and suppress movement-triggered readings.
+- ESP32 Wi-Fi dashboard with live readings, OLED controls, and 20-minute temperature and humidity graphs.
+- Access by local IP address or, where supported, `http://clock.local`.
 
 ## Architecture
 
-The Arduino Nano manages all sensors, displays, and application timing.
-
 ```text
-                    Arduino Nano
-                         |
-      +------------------+-------------------+
-      |                  |                   |
-   DS1302 RTC          DHT11              HC-SR04
-   Date / time    Temperature / humidity   Distance
-      |
-      +------------------+-------------------+
-                         |
-                Display management
-                         |
-              +----------+----------+
-              |                     |
-          LCD 16x2              OLED SSD1306
-        Date and time        Face / sensor readings
+DS1302 RTC ─┐
+DHT11 ──────┤
+HC-SR04 ────┼──> Arduino Nano ── UART 9600 ──> ESP32 ── Wi-Fi ──> Browser
+16×2 LCD <──┤       │                            │
+SSD1306 <───┘       └──── sensor JSON ──────────>│
+                      <──── display commands ────┘
 ```
 
-### Peripheral interfaces
-
-| Component | Interface | Purpose |
-| --- | --- | --- |
-| DS1302 | Three-wire serial interface | Date and time |
-| LCD 16×2 | 4-bit parallel interface | Persistent clock display |
-| DHT11 | Single digital data line | Temperature and humidity |
-| SSD1306 OLED | I²C | Animation and sensor readings |
-| HC-SR04 | Trigger and echo signals | Distance measurement |
-
-The DS1302 does not use I²C. It communicates through separate `DAT`, `CLK`, and `RST/CE` signals.
-
-The OLED uses the Nano's I²C pins, `A4` and `A5`.
+The Nano is the clock controller: it reads the RTC and sensors, updates both displays, detects movement, and sends a JSON status line to the ESP32 every 2.5 seconds. The ESP32 parses those lines, retains recent readings in RAM, serves the dashboard, and forwards dashboard commands to the Nano. The dashboard polls live values every 2 seconds and graph history every 10 seconds.
 
 ## Hardware
 
-### Main controller
+### Parts
 
-The Arduino Nano runs the firmware and coordinates all peripherals.
-
-The device is powered through the Nano's USB connection.
-
-### Real-time clock
-
-The DS1302 stores the date and time independently of the display update loop.
-
-Its backup battery allows timekeeping to continue when the main USB supply is disconnected. The battery does not power the Nano or the displays.
-
-### LCD
-
-The 16×2 LCD operates in 4-bit parallel mode.
-
-A potentiometer connected to the `VO` input adjusts the display contrast. The LCD remains active when the OLED enters standby.
-
-### OLED
-
-The OLED is configured as a 128×64 SSD1306 display using I²C address `0x3C`.
-
-It displays:
-
-- An animated face during normal operation.
-- Temperature and humidity after detected movement.
-- A black screen after the inactivity timeout.
-
-### Environmental sensor
-
-The DHT11 provides digital temperature and humidity readings.
-
-The firmware reads it approximately every 2.2 seconds. A software temperature offset of `-2.0°C` is applied to the measured temperature.
-
-This offset compensates for the observed difference from a reference reading. It is not a guarantee of accuracy across all temperatures or installation conditions.
-
-### Ultrasonic sensor
-
-The HC-SR04 measures distance using a trigger pulse and the duration of the returned echo.
-
-Movement detection is implemented in software by comparing distance measurements. It is not a dedicated motion sensor.
-
-### Mechanical construction
-
-The frame is assembled from perforated metal strips, screws, and nuts.
-
-The LCD and OLED are mounted at the front. The ultrasonic sensor is placed above them, facing the interaction area.
-
-The Nano, RTC, temperature sensor, and contrast potentiometer are mounted behind the front panel.
-
-Electrical connections are soldered on a perforated prototyping board, with connectors used for the display and sensor wiring.
+| Qty | Component | Notes |
+| --- | --- | --- |
+| 1 | Arduino Nano (ATmega328P) | Some clones require the Old Bootloader setting. |
+| 1 | ESP32-WROOM-32 development board | Dashboard and Wi-Fi bridge. |
+| 1 | DS1302 RTC module | A backup coin cell is recommended. |
+| 1 | 16×2 HD44780 LCD | Parallel 4-bit mode. |
+| 1 | SSD1306 OLED, 128×64 | I²C, address `0x3C`. |
+| 1 | DHT11 module | Basic environmental readings; a `-2.0°C` software offset is used. |
+| 1 | HC-SR04 ultrasonic sensor | 5 V device. |
+| 1 each | 1 kΩ and 2 kΩ resistors | Nano TX voltage divider for ESP32 RX. |
+| — | Wires, perfboard, frame hardware | As required by the assembly. |
+| 1 | 5 V USB supply, 1 A or higher | See [Power](#power). |
 
 ## Hardware mapping
 
-### DS1302 RTC
+### Arduino Nano pin mapping
 
-| DS1302 pin | Arduino Nano |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| DAT | D6 |
-| CLK | D7 |
-| RST / CE | D8 |
-
-### LCD 16×2
-
-| LCD pin | Signal | Connection |
+| Module | Signal | Nano pin |
 | --- | --- | --- |
-| 1 | VSS | GND |
-| 2 | VDD | 5V |
-| 3 | VO | Potentiometer wiper |
-| 4 | RS | D12 |
-| 5 | RW | GND |
-| 6 | E | D11 |
-| 7–10 | D0–D3 | Not connected |
-| 11 | D4 | D5 |
-| 12 | D5 | D4 |
-| 13 | D6 | D3 |
-| 14 | D7 | D2 |
-| 15 | A / LED+ | 5V through backlight current limiting as required |
-| 16 | K / LED− | GND |
+| DS1302 | DAT | D6 |
+| DS1302 | CLK | D7 |
+| DS1302 | RST / CE | D8 |
+| LCD | RS, E | D12, D11 |
+| LCD | D4, D5, D6, D7 | D5, D4, D3, D2 |
+| DHT11 | Data | D13 |
+| SSD1306 OLED | SDA, SCL | A4, A5 |
+| HC-SR04 | TRIG, ECHO | D9, D10 |
+| UART to ESP32 | Nano TX, RX | D1, D0 |
 
-The two outer terminals of the contrast potentiometer connect to `5V` and `GND`.
+The LCD wiring order corresponds to `LiquidCrystal lcd(12, 11, 5, 4, 3, 2)`. All modules share ground.
 
-### DHT11 module
+### Nano–ESP32 UART wiring
 
-| DHT11 pin | Arduino Nano |
-| --- | --- |
-| S / DATA | D13 |
-| + / VCC | 5V |
-| − / GND | GND |
+The serial link uses UART at **9600 baud, 8N1**. Cross the transmit and receive lines as shown:
 
-The final firmware uses `D13` for the DHT11 data signal.
+| Signal | Nano | ESP32 | Connection |
+| --- | --- | --- | --- |
+| Nano data to ESP32 | D1 (TX) | GPIO16 (RX2) | Through the divider below. |
+| ESP32 commands to Nano | D0 (RX) | GPIO17 (TX2) | Direct connection. |
+| Ground | GND | GND | Common ground is required. |
 
-### OLED
+```text
+Nano D1 (TX) ──[1 kΩ]──┬──> ESP32 GPIO16 (RX2)
+                        |
+                      [2 kΩ]
+                        |
+                       GND
+```
 
-| OLED pin | Arduino Nano |
-| --- | --- |
-| GND | GND |
-| VCC | 5V, for the module used in this build |
-| SCL | A5 |
-| SDA | A4 |
+The divider reduces the Nano's 5 V TX signal to about 3.3 V for the ESP32 input. Nano pins D0 and D1 are also used for USB programming: disconnect the ESP32 UART connections while uploading to the Nano, then reconnect them.
 
-### HC-SR04
+### Power
 
-| HC-SR04 pin | Arduino Nano |
-| --- | --- |
-| VCC | 5V |
-| GND | GND |
-| TRIG | D9 |
-| ECHO | D10 |
-
-All modules share a common ground.
-
-## Bill of materials
-
-| Component | Quantity | Role |
-| --- | --- | --- |
-| Arduino Nano | 1 | Main controller |
-| DS1302 RTC module | 1 | Date and time |
-| CR2032 battery | 1 | RTC backup power |
-| LCD 16×2 | 1 | Persistent clock display |
-| Contrast potentiometer | 1 | LCD contrast adjustment |
-| SSD1306 I²C OLED | 1 | Animated interface |
-| DHT11 module | 1 | Temperature and humidity |
-| HC-SR04 | 1 | Ultrasonic distance measurement |
-| Perforated prototyping board | 1 | Soldered circuit assembly |
-| Wires and connectors | As required | Electrical connections |
-| Resistors | As required | Supporting circuitry |
-| Perforated metal strips | As required | Frame |
-| Screws, nuts, and mounting spacers | As required | Mechanical assembly |
-| USB cable | 1 | Power and programming |
-
-Costs are not included because the final component prices were not recorded.
+Do not power the ESP32 from the Nano's 5 V pin under Wi-Fi load. A shared regulated 5 V supply rated for at least 1 A can feed both boards in parallel, with a common ground. Use only one 5 V source on the rail at a time. The UART divider resistors are signal components, not power-line resistors.
 
 ## Photos
 
-### Front view
+### Dashboard
 
-<img
-  src="/img/projects/interactive-clock/front-view.png"
-  alt="Front view of the desktop clock with LCD, OLED, and ultrasonic sensor"
-  width="900"
-/>
+The local dashboard shows clock and sensor values, OLED state, animation controls, and recent temperature and humidity graphs.
 
-### Electronics layout
+<img src="/img/projects/interactive-clock/web-dashboard.png" alt="Wi-Fi dashboard with live clock, sensor readings, OLED controls, and temperature and humidity graphs" width="900" />
 
-<img
-  src="/img/projects/interactive-clock/top-view.png"
-  alt="Electronics layout showing the Arduino Nano, RTC, DHT11, and contrast potentiometer"
-  width="900"
-/>
+### Assembled clock — front
 
-### Hand-wired connections
+The front view shows the LCD, ultrasonic sensor, OLED, and the Nano mounted on the prototyping board.
 
-<img
-  src="/img/projects/interactive-clock/wiring-view.png"
-  alt="Underside of the prototyping board showing soldered wire connections"
-  width="900"
-/>
+<img src="/img/projects/interactive-clock/assembled-clock-front.jpeg" alt="Front view of the assembled clock with LCD, HC-SR04, OLED, and Arduino Nano" width="900" />
 
-## Software
+### Electronics and frame — rear view
 
-### Dependencies
+This view shows the metal frame, wiring, and mounted electronics from behind.
 
-| Library | Purpose |
+<img src="/img/projects/interactive-clock/rear-electronics.png" alt="Rear view of the desktop clock showing its metal frame, wiring, and electronics" width="700" />
+
+### Earlier build photos
+
+These photos document earlier assembly views retained from the previous project documentation.
+
+<details>
+  <summary>Show earlier assembly photos</summary>
+
+#### Front view
+
+<img src="/img/projects/interactive-clock/front-view.png" alt="Earlier front view of the clock assembly" width="800" />
+
+#### Electronics layout
+
+<img src="/img/projects/interactive-clock/top-view.png" alt="Earlier view of the electronics layout" width="800" />
+
+#### Hand-wired connections
+
+<img src="/img/projects/interactive-clock/wiring-view.png" alt="Earlier underside view of the prototyping board and soldered connections" width="800" />
+
+</details>
+
+## Behavior and OLED modes
+
+In normal mode, the OLED shows its selected animation. A change of at least 5 cm between valid HC-SR04 readings triggers the temperature and humidity view for 10 seconds. Another detected change restarts that timer. After five minutes without movement the OLED is switched off; the Nano, LCD, and distance polling continue. Movement wakes the OLED and shows the sensor screen.
+
+The animation lock disables movement-triggered temperature screens and prevents OLED standby. The dashboard's **Show temperature** command still displays readings for 10 seconds while locked. Unlocking restarts the normal inactivity timer. **Wake OLED** wakes the screen as a motion event.
+
+| Mode | Description |
 | --- | --- |
-| Wire | I²C communication with the OLED |
-| ThreeWire | Three-wire communication with the DS1302 |
-| Rtc by Makuna | DS1302 date and time access |
-| LiquidCrystal | Parallel LCD control |
-| DHT sensor library by Adafruit | DHT11 measurements |
-| Adafruit Unified Sensor | Dependency used by the DHT library |
-| Adafruit GFX Library | Graphics and text drawing |
-| Adafruit SSD1306 | OLED initialization and display control |
+| Eyes | Blinking animated face. |
+| Looking eyes | Animated eyes that look left and right. |
+| Heart | Pulsing heart. |
+| Ball | Ball bouncing inside a frame. |
+| Stars | Scrolling star field. |
+| Big clock | Large time with blinking colon and date. |
+| Auto | Cycles through modes 0–5 every 20 seconds. |
 
-### Timing
+The OLED animations run at about 10 frames per second. The sensor interaction responds to distance changes, not all forms of motion; movement parallel to the sensor at a similar distance may not trigger it.
 
-Most application behavior is scheduled using `millis()`.
+## Wi-Fi dashboard
 
-| Task | Interval / duration |
-| --- | --- |
-| LCD update | 250 ms |
-| DHT11 measurement | 2,200 ms |
-| Ultrasonic measurement, OLED active | 120 ms |
-| Ultrasonic measurement, OLED in standby | 500 ms |
-| Eyes open | 3,000 ms |
-| Eyes closed | 180 ms |
-| Environmental screen | 10,000 ms after the latest detected movement |
-| OLED inactivity timeout | 300,000 ms |
+The ESP32 hosts the dashboard and API on the local network. Use a phone or computer connected to the same Wi-Fi network as the ESP32. The serial monitor prints the IP address at startup. Use `http://` and prefer the IP address if `clock.local` does not resolve on the device.
 
-The program avoids long delays during normal operation, but it is not fully non-blocking. Ultrasonic echo measurement uses `pulseIn()` with a 30 ms timeout, and sensor/display operations also take execution time.
+Dashboard contents:
 
-### OLED states
+- Live time, date, temperature, humidity, distance, and OLED state.
+- Controls to choose an animation, toggle the animation lock, show temperature, and wake the OLED.
+- Temperature and humidity charts with up to 120 points, sampled every 10 seconds (about 20 minutes).
+- An update age indicator and a no-data message if the Nano is not reporting.
 
-The interface has three logical states:
-
-| State | Display content | Transition |
+| Method | Path | Action |
 | --- | --- | --- |
-| Face | Blinking eyes | Movement opens the environmental screen |
-| Environmental readings | Temperature and humidity | Returns to the face after 10 seconds without another trigger |
-| Standby | Black screen | Movement wakes the OLED and opens environmental readings |
+| GET | `/` | Dashboard page. |
+| GET | `/data` | Latest Nano data and its age. |
+| GET | `/history` | Temperature and humidity history arrays. |
+| GET | `/wake` | Wake the OLED. |
+| GET | `/temp` | Show the temperature screen. |
+| GET | `/anim?m=<0-6>` | Choose an animation; invalid values return HTTP 400. |
+| GET | `/lock?v=<0\|1>` | Turn animation lock off or on. |
 
-Each detected movement restarts both the environmental display timer and the inactivity timer.
+The API has no authentication. Keep it on a trusted home network and do not expose it directly to the internet. Graph history is held in ESP32 RAM and is lost when the board restarts. After a control click, the dashboard briefly ignores incoming state updates to avoid reverting the displayed control before the Nano reports the new state.
 
-A stationary object does not reset the inactivity timer.
+## Firmware and setup
 
-### Movement detection
+The firmware sketches are in the project repository:
 
-The current configuration uses:
-
-```cpp
-const int MOVEMENT_THRESHOLD_CM = 5;
-const int MIN_DISTANCE_CM = 3;
-const int MAX_DISTANCE_CM = 250;
+```text
+firmware/
+  nano/nano.ino      # Sensors, LCD, OLED, animations, and UART
+  esp32/esp32.ino    # Wi-Fi, dashboard, web server, and UART bridge
 ```
 
-The firmware:
+Use Arduino IDE 2.x. Install the ESP32 Arduino core for the ESP32 board.
 
-1. Takes a distance measurement.
-2. Rejects invalid or out-of-range readings.
-3. Uses the first valid reading as a reference.
-4. Compares each subsequent valid reading with the previous valid reading.
-5. Triggers an interaction when the difference reaches at least 5 cm.
+| Board | IDE selection |
+| --- | --- |
+| Nano | Arduino Nano; try ATmega328P (Old Bootloader) for clones that need it. |
+| ESP32 | ESP32 Dev Module from the ESP32 board submenu. |
 
-This detects changes in distance, not all possible movement. An object moving sideways at a similar distance may not trigger the interface.
+Nano libraries: Adafruit GFX, Adafruit SSD1306, DHT sensor library by Adafruit, Adafruit Unified Sensor, Rtc by Makuna, LiquidCrystal, and Wire. The ESP32 uses WiFi, WebServer, and ESPmDNS from its Arduino core.
 
-Because the reference is updated after each valid sample, very slow movement can also go undetected when each individual change stays below the threshold.
+### Upload sequence
 
-### OLED standby
+1. Disconnect the ESP32 and remove its UART wires from Nano pins D0 and D1.
+2. Select the Nano board, processor option, and COM port, then upload `nano.ino`.
+3. If setting the RTC, temporarily enable the `Rtc.SetDateTime(...)` initialization in `setup()`, upload once, then disable it and upload again. Leaving it enabled resets the time on each startup.
+4. Set `WIFI_SSID` and `WIFI_PASS` in `esp32.ino`. Do not commit a real Wi-Fi password to a public repository.
+5. Upload `esp32.ino` to an ESP32 Dev Module. Open the serial monitor at 115200 baud.
+6. Reconnect UART wiring and restart the ESP32. Read the dashboard IP from the serial output.
 
-After five minutes without detected movement, the firmware clears the screen and sends:
+## Data link
 
-```cpp
-display.ssd1306_command(SSD1306_DISPLAYOFF);
-```
+The Nano sends one JSON line every 2.5 seconds. Fields include temperature (`t`), humidity (`h`), time, date, last valid distance (`d`), OLED sleep state, animation mode, and lock state. Failed DHT readings are represented as `null`; distance is `-1` if no valid reading has been recorded.
 
-To wake the display, it sends:
+The ESP32 sends newline-terminated commands back to the Nano:
 
-```cpp
-display.ssd1306_command(SSD1306_DISPLAYON);
-```
+| Command | Effect |
+| --- | --- |
+| `W` | Wake the OLED. |
+| `A<n>` | Select animation 0–6 and wake the OLED. |
+| `L0` / `L1` | Disable / enable animation lock. |
+| `T` | Show the temperature screen for 10 seconds. |
 
-Only the OLED panel is turned off. The Arduino remains active, the LCD continues updating, and the ultrasonic sensor continues taking measurements.
+## Implementation notes and limitations
 
-The project does not put the Nano into hardware deep sleep.
+The Nano has 2 KB of RAM; the OLED framebuffer uses about 1 KB. The firmware keeps memory use under control by storing constant strings in flash, keeping animation arrays small, and initializing the OLED early. The LCD reports `OLED ERROR!` and available RAM if OLED initialization fails. Avoid dynamic `String` use and large global arrays when extending the sketch.
 
-### RTC initialization
+Other practical limits:
 
-The RTC time is set using:
-
-```cpp
-Rtc.SetDateTime(RtcDateTime(__DATE__, __TIME__));
-```
-
-This instruction is used temporarily during setup and then commented out.
-
-Leaving it active resets the RTC to the sketch compilation time whenever the Nano restarts.
-
-Normal operation only reads the RTC; it does not continuously synchronize it with a PC or an internet time server.
-
-## Development log
-
-### Initial clock prototype
-
-The first version combined the Nano, DS1302, and LCD to display the date and time.
-
-This stage involved identifying the correct RTC interface and configuring the Nano upload settings.
-
-### Environmental monitoring
-
-A DHT11 was added for temperature and humidity.
-
-An early test incorrectly treated the sensor as an analog device. Identifying it as a digital DHT11 resolved the incorrect temperature conversion.
-
-### OLED interface
-
-An SSD1306 OLED was added for a blinking-eye animation.
-
-The LCD remained dedicated to date and time information.
-
-### Ultrasonic interaction
-
-The HC-SR04 was integrated to switch the OLED to environmental readings when a change in distance was detected.
-
-The display returns to the face after the interaction timeout.
-
-### Soldered assembly and frame
-
-The circuit was assembled on a perforated prototyping board.
-
-The displays and sensors were mounted in a handmade metal frame to create a desktop device.
-
-### Inactivity handling
-
-An OLED standby mode was added to turn the screen black after five minutes without detected movement.
-
-The clock display remains active throughout standby.
-
-## Testing and observations
-
-### Temperature offset
-
-The DHT11 initially displayed approximately 2°C above the reference room temperature.
-
-A `-2.0°C` software offset was added. Sensor placement and heat from nearby electronics remain relevant to the final reading.
-
-### RTC timekeeping
-
-Timekeeping discrepancies were observed during development.
-
-The firmware must not repeatedly overwrite the RTC with a fixed initialization time. Continued drift after correct initialization requires separate investigation; the current design does not include automatic clock synchronization.
-
-### Interaction behavior
-
-A moving object can trigger the environmental screen repeatedly.
-
-If movement continues, the 10-second timer restarts, so the environmental screen can remain visible for longer than 10 seconds overall.
-
-### No-echo behavior
-
-The current implementation ignores invalid measurements.
-
-Entering the sensor's range does not always trigger immediately if there is no previous valid reference or if the new distance is close to an older reference.
-
-## Limitations
-
-- No Wi-Fi or cloud connection is implemented in the current Nano build.
-- No remote dashboard is part of the current firmware.
-- Motion detection is based only on changes in measured distance.
-- Consecutive-sample comparison can miss slow movement.
-- DHT11 readings are intended for basic environmental monitoring.
-- The temperature offset is an installation-specific correction.
-- RTC accuracy depends on the module and its operating conditions.
+- The DHT11 is slow and relatively coarse (around 1°C resolution, approximately ±2°C accuracy). The `-2.0°C` offset is installation-specific.
+- Sensor history exists only in ESP32 RAM; there is no persistence after reboot.
+- The dashboard/API has no authentication.
+- The Nano uses D0/D1 for both the ESP32 serial link and USB upload; disconnect the link to program it.
 - The open frame leaves wiring and electronics exposed.
-- Turning off the OLED does not turn off the rest of the device.
 
-## Future improvements
+## Further improvements
 
-- Add a Flutter Web dashboard with Firebase Authentication.
-- Store environmental readings in Firebase for historical graphs.
-- Use a Python program on a PC or Raspberry Pi to receive Nano data over USB.
-- Add timestamps and stale-data indicators to the dashboard.
-- Integrate Gemini API through the PC or Raspberry Pi.
-- Improve motion detection using filtering and a stable distance reference.
-- Add a time-setting interface or automatic synchronization through a gateway.
-- Design a custom PCB to replace the hand-wired prototyping board.
-- Improve sensor placement and thermal isolation.
-- Add a protective enclosure while preserving ventilation.
+- Synchronize the RTC from NTP through the ESP32.
+- Store sensor history in flash or publish it to MQTT/Home Assistant.
+- Replace the DHT11 with a DHT22 or BME280.
+- Add authentication to the web API.
+- Consider an ESP32-only design to remove the Nano programming-pin conflict.
+- Add more animations using compact bitmap frames in program memory.
+
+## Credits
+
+Personal learning project. Third-party libraries remain the property of their respective authors, including Adafruit, Makuna, and Espressif.
