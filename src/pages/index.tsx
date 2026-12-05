@@ -25,7 +25,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title={siteConfig.title} // Va apărea doar "CyberAtlas" în tab-ul browserului
-      description="CyberAtlas - Security Hub by Damian Vlad-Stefan & Popa Dragos-Catalin">
+      description="Project documentation and practical security tool guides from Damian Vlad-Stefan and Popa Dragos-Catalin.">
       <HomepageHeader />
       <main>
         <HomepageFeatures />

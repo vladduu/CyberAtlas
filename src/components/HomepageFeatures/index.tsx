@@ -5,45 +5,39 @@ import styles from './styles.module.css';
 
 type FeatureItem = {
   title: string;
-  Svg: React.ComponentType<React.ComponentProps<'svg'>>;
+  image: string;
+  imageAlt: string;
   description: ReactNode;
 };
 
 const FeatureList: FeatureItem[] = [
   {
-    title: 'Tool Mastery',
-    Svg: require('@site/static/img/undraw_safe_0mei.svg').default,
+    title: 'Project Documentation',
+    image: '/img/homepage-projects-illustration.png',
+    imageAlt: 'Stylized illustration of a desktop clock and a four-legged robot',
     description: (
       <>
-        Deep dives into Cyber Security tools.
+        Hardware, firmware, and build notes for the Interactive Desktop Clock and Quadruped Spider Robot.
       </>
     ),
   },
   {
-    title: 'Ctf Documentation',
-    Svg: require('@site/static/img/undraw_secure-password_9qv4.svg').default,
+    title: 'Security Tools',
+    image: '/img/homepage-security-tools-illustration.png',
+    imageAlt: 'Stylized network analysis workstation with packet capture and security motifs',
     description: (
       <>
-        Detailed writeups of CTF challenges, covering various categories and difficulty levels.
-      </>
-    ),
-  },
-  {
-    title: 'Security Research',
-    Svg: require('@site/static/img/undraw_firewall_cfej.svg').default,
-    description: (
-      <>
-        Latest findings and analyses in the field of Cyber Security.
+        Step-by-step guides to the security tools documented here, including Wireshark.
       </>
     ),
   },
 ];
 
-function Feature({title, Svg, description}: FeatureItem) {
+function Feature({title, image, imageAlt, description}: FeatureItem) {
   return (
-    <div className={clsx('col col--4')}>
+    <div className={clsx('col col--6')}>
       <div className="text--center">
-        <Svg className={styles.featureSvg} role="img" />
+        <img className={styles.featureImage} src={image} alt={imageAlt} />
       </div>
       <div className="text--center padding-horiz--md">
         <Heading as="h3">{title}</Heading>

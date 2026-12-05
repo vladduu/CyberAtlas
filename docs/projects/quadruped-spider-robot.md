@@ -5,7 +5,7 @@ title: Quadruped Spider Robot
 
 # Quadruped Spider Robot
 
-This page mirrors the main documentation for your embedded Rust project inside CyberAtlas, so the project write-up is available directly on your site.
+This page documents the embedded Rust project, including its hardware, firmware architecture, and development notes.
 
 The project is a quadruped spider robot with 4 legs and 3 degrees of freedom per leg, for a total of 12 servo motors. Each leg has an ankle, knee, and hip joint driven by SG90/MG90S servo motors through a PCA9685 PWM driver. The robot is controlled wirelessly using an HC-05 Bluetooth module and can get up from a lying position, walk forward and backward, and turn left and right.
 

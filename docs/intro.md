@@ -5,10 +5,11 @@ slug: /
 
 # Welcome to CyberAtlas 🛡️
 
-This is the central knowledge base for **Damian Vlad-Stefan** and **Popa Dragos-Catalin**. 
-Here we document our security tools, CTF strategies, and project documentation.
+CyberAtlas is a collection of practical project documentation and guides to security tools, maintained by **Damian Vlad-Stefan** and **Popa Dragos-Catalin**.
 
-### Sections:
-- **Security Tools**: Documentation for Nmap, Wireshark, etc.
-- **Project Documentation**: The embedded Rust project write-up and architecture notes.
-- **CTF Writeups**: Solutions for challenges from Unbreakable, Chronos, and more.
+### Explore the documentation
+
+- **Project Documentation** — build notes, hardware details, and software architecture for the Interactive Desktop Clock and Quadruped Spider Robot.
+- **Security Tools** — practical guides for tools such as Wireshark.
+
+Choose a section from the sidebar to browse the available documentation.
