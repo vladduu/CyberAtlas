@@ -4,15 +4,97 @@
  */
 
 .heroBanner {
-  padding: 4rem 0;
+  isolation: isolate;
+  padding: clamp(4.5rem, 10vw, 8rem) 0 clamp(4rem, 8vw, 6.5rem);
   text-align: center;
   position: relative;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(34, 211, 238, 0.13), transparent 34%),
+    radial-gradient(circle at 80% 75%, rgba(139, 92, 246, 0.18), transparent 28%),
+    #080d18;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.18);
+}
+
+.heroBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.34;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.08) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.heroBanner::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8rem;
+  width: min(60rem, 90vw);
+  height: 14rem;
+  z-index: -1;
+  transform: translateX(-50%);
+  border: 1px solid rgba(103, 232, 249, 0.15);
+  border-radius: 50%;
+  box-shadow: 0 0 6rem rgba(34, 211, 238, 0.1);
+}
+
+.heroInner {
+  position: relative;
+}
+
+.heroSignal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.heroSignal span {
+  display: block;
+  width: 0.3rem;
+  border-radius: 999px;
+  background: linear-gradient(to top, #22d3ee, #a78bfa);
+}
+
+.heroSignal span:nth-child(1) {
+  height: 0.65rem;
+}
+
+.heroSignal span:nth-child(2) {
+  height: 1.25rem;
+}
+
+.heroSignal span:nth-child(3) {
+  height: 1.9rem;
+}
+
+.heroBanner h1 {
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(105deg, #f8fafc 10%, #67e8f9 52%, #a78bfa 92%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  letter-spacing: -0.075em;
+  line-height: 0.95;
+}
+
+.heroRule {
+  width: min(12rem, 45vw);
+  height: 1px;
+  margin: 2rem auto 0;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.8), transparent);
 }
 
 @media screen and (max-width: 996px) {
   .heroBanner {
-    padding: 2rem;
+    padding: 4rem 1rem 4.5rem;
   }
 }
 

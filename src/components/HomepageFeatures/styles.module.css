@@ -1,14 +1,355 @@
 .features {
+  position: relative;
   display: flex;
   align-items: center;
-  padding: 2rem 0;
   width: 100%;
+  padding: clamp(3rem, 7vw, 6rem) 0;
+  background: linear-gradient(180deg, #080d18 0%, #0b1220 100%);
 }
 
-.featureImage {
-  width: 100%;
-  max-width: 420px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 12px;
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.featureCard {
+  position: relative;
+  padding: 1px;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, rgba(103, 232, 249, 0.42), rgba(139, 92, 246, 0.12) 48%, rgba(148, 163, 184, 0.12));
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.18);
+}
+
+.featureCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 2rem;
+  left: 2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.8), transparent);
+}
+
+.featureCardInner {
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(1.5rem - 1px);
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.featureContent {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2rem) 2rem;
+}
+
+.featureContent h3 {
+  margin: 0 0 0.75rem;
+  color: #f8fafc;
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  letter-spacing: -0.03em;
+}
+
+.featureContent p {
+  max-width: 38rem;
+  margin: 0;
+  color: #a7b3c7;
+  line-height: 1.75;
+}
+
+.cardVisual {
+  position: relative;
+  height: 13.5rem;
+  overflow: hidden;
+  background-color: #0b1628;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.07) 1px, transparent 1px);
+  background-size: 2.2rem 2.2rem;
+}
+
+.cardVisual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 55%, transparent 0, rgba(8, 13, 24, 0.12) 55%, rgba(8, 13, 24, 0.65) 100%);
+}
+
+.cardVisualProjects {
+  background-color: #10152b;
+}
+
+.cardVisualSecurity {
+  background-color: #0a1a2c;
+}
+
+.visualTopBar {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  left: 1.25rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.visualTopBar span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.visualTopBar span:first-child {
+  background: #22d3ee;
+}
+
+.visualTopBar i {
+  width: 3rem;
+  height: 0.25rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.55);
+}
+
+.projectDiagram,
+.securityDiagram {
+  position: absolute;
+  inset: 0;
+}
+
+.clockShape {
+  position: absolute;
+  top: 3.2rem;
+  left: 22%;
+  z-index: 1;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 0.45rem solid #67e8f9;
+  border-radius: 2rem;
+  background: linear-gradient(145deg, #1d2b4a, #10182d);
+  box-shadow: 0 0 2.5rem rgba(34, 211, 238, 0.25), inset 0 0 1.5rem rgba(103, 232, 249, 0.08);
+  transform: rotate(-7deg);
+}
+
+.clockShape::before,
+.clockShape::after {
+  content: '';
+  position: absolute;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: #a78bfa;
+}
+
+.clockShape::before {
+  top: 0.75rem;
+  right: 0.8rem;
+}
+
+.clockShape::after {
+  bottom: 0.75rem;
+  left: 0.8rem;
+}
+
+.clockHandShort,
+.clockHandLong,
+.clockCenter {
+  position: absolute;
+  display: block;
+  left: 50%;
+  bottom: 50%;
+  z-index: 1;
+  width: 0.28rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  transform-origin: bottom center;
+}
+
+.clockHandShort {
+  height: 1.8rem;
+  transform: translateX(-50%) rotate(42deg);
+}
+
+.clockHandLong {
+  height: 2.5rem;
+  transform: translateX(-50%) rotate(125deg);
+}
+
+.clockCenter {
+  bottom: calc(50% - 0.25rem);
+  width: 0.65rem;
+  height: 0.65rem;
+  background: #22d3ee;
+  transform: translateX(-50%);
+}
+
+.robotShape {
+  position: absolute;
+  right: 17%;
+  bottom: 2.7rem;
+  width: 7rem;
+  height: 3.8rem;
+  border: 0.3rem solid #a78bfa;
+  border-radius: 1.25rem 1.25rem 0.8rem 0.8rem;
+  background: #151f39;
+  box-shadow: 0 0 2rem rgba(167, 139, 250, 0.2);
+  transform: rotate(4deg);
+}
+
+.robotShape::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  left: 1.2rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 2.4rem 0 #22d3ee;
+}
+
+.robotShape span {
+  position: absolute;
+  bottom: -1.7rem;
+  width: 0.35rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: linear-gradient(#a78bfa, #22d3ee);
+  transform-origin: top center;
+}
+
+.robotShape span:nth-child(1) { left: 0.7rem; transform: rotate(25deg); }
+.robotShape span:nth-child(2) { left: 2rem; transform: rotate(-12deg); }
+.robotShape span:nth-child(3) { right: 2rem; transform: rotate(12deg); }
+.robotShape span:nth-child(4) { right: 0.7rem; transform: rotate(-25deg); }
+
+.projectTrace {
+  position: absolute;
+  right: 9%;
+  bottom: 1.7rem;
+  left: 9%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #a78bfa, transparent);
+  box-shadow: 0 0 1rem rgba(34, 211, 238, 0.7);
+}
+
+.networkNodes {
+  position: absolute;
+  top: 4.1rem;
+  left: 13%;
+  width: 8.5rem;
+  height: 6rem;
+  background:
+    linear-gradient(30deg, transparent 48%, rgba(103, 232, 249, 0.55) 49%, rgba(103, 232, 249, 0.55) 51%, transparent 52%) 15% 50% / 80% 100% no-repeat,
+    linear-gradient(-30deg, transparent 48%, rgba(167, 139, 250, 0.6) 49%, rgba(167, 139, 250, 0.6) 51%, transparent 52%) 75% 50% / 70% 100% no-repeat;
+}
+
+.networkNodes span,
+.networkNodes i {
+  position: absolute;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 0.2rem solid #67e8f9;
+  border-radius: 50%;
+  background: #0a1a2c;
+  box-shadow: 0 0 0.7rem rgba(34, 211, 238, 0.8);
+}
+
+.networkNodes span:nth-child(1) { top: 0; left: 10%; }
+.networkNodes span:nth-child(2) { top: 40%; left: 44%; width: 1.2rem; height: 1.2rem; border-color: #a78bfa; }
+.networkNodes span:nth-child(3) { bottom: 0; left: 8%; }
+.networkNodes span:nth-child(4) { top: 18%; right: 8%; border-color: #a78bfa; }
+.networkNodes i { right: 0; bottom: 6%; }
+
+.packetPanel {
+  position: absolute;
+  top: 3.7rem;
+  right: 12%;
+  width: 9rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 0.8rem;
+  background: rgba(15, 23, 42, 0.82);
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.22);
+  transform: rotate(-3deg);
+}
+
+.packetPanel span {
+  display: block;
+  height: 0.35rem;
+  margin-bottom: 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22d3ee 0 62%, rgba(100, 116, 139, 0.42) 62%);
+}
+
+.packetPanel span:nth-child(2) { background: linear-gradient(90deg, #a78bfa 0 38%, rgba(100, 116, 139, 0.42) 38%); }
+.packetPanel span:nth-child(3) { background: linear-gradient(90deg, #22d3ee 0 78%, rgba(100, 116, 139, 0.42) 78%); }
+.packetPanel span:nth-child(4) { background: linear-gradient(90deg, #a78bfa 0 52%, rgba(100, 116, 139, 0.42) 52%); }
+.packetPanel span:nth-child(5) { margin-bottom: 0; background: linear-gradient(90deg, #22d3ee 0 44%, rgba(100, 116, 139, 0.42) 44%); }
+
+.securityRing {
+  position: absolute;
+  right: 39%;
+  bottom: 1.7rem;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 0.35rem solid #22d3ee;
+  border-right-color: #a78bfa;
+  border-radius: 50%;
+  box-shadow: 0 0 1.7rem rgba(34, 211, 238, 0.3);
+}
+
+@media (hover: hover) {
+  .featureCard {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .featureCard:hover {
+    transform: translateY(-0.35rem);
+    box-shadow: 0 1.75rem 4.5rem rgba(0, 0, 0, 0.32);
+  }
+}
+
+@media screen and (max-width: 996px) {
+  .featureGrid {
+    grid-template-columns: 1fr;
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .features {
+    padding: 2.5rem 0;
+  }
+
+  .cardVisual {
+    height: 11rem;
+  }
+
+  .clockShape {
+    left: 16%;
+    transform: scale(0.82) rotate(-7deg);
+    transform-origin: left center;
+  }
+
+  .robotShape {
+    right: 8%;
+    transform: scale(0.78) rotate(4deg);
+    transform-origin: right bottom;
+  }
+
+  .networkNodes {
+    left: 7%;
+    transform: scale(0.82);
+    transform-origin: left top;
+  }
+
+  .packetPanel {
+    right: 7%;
+    transform: scale(0.84) rotate(-3deg);
+    transform-origin: right top;
+  }
 }

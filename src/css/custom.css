@@ -6,25 +6,77 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #7c3aed;
-  --ifm-color-primary-dark: #6d28d9;
-  --ifm-color-primary-darker: #5b21b6;
-  --ifm-color-primary-darkest: #4c1d95;
-  --ifm-color-primary-light: #8b5cf6;
-  --ifm-color-primary-lighter: #a78bfa;
-  --ifm-color-primary-lightest: #c4b5fd;
+  --ifm-color-primary: #0891b2;
+  --ifm-color-primary-dark: #0e7490;
+  --ifm-color-primary-darker: #155e75;
+  --ifm-color-primary-darkest: #164e63;
+  --ifm-color-primary-light: #06b6d4;
+  --ifm-color-primary-lighter: #22d3ee;
+  --ifm-color-primary-lightest: #a5f3fc;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #9333ea;
-  --ifm-color-primary-dark: #7e22ce;
-  --ifm-color-primary-darker: #6b21a8;
-  --ifm-color-primary-darkest: #581c87;
-  --ifm-color-primary-light: #a855f7;
-  --ifm-color-primary-lighter: #c084fc;
-  --ifm-color-primary-lightest: #d8b4fe;
+  --ifm-color-primary: #22d3ee;
+  --ifm-color-primary-dark: #06b6d4;
+  --ifm-color-primary-darker: #0891b2;
+  --ifm-color-primary-darkest: #0e7490;
+  --ifm-color-primary-light: #67e8f9;
+  --ifm-color-primary-lighter: #a5f3fc;
+  --ifm-color-primary-lightest: #cffafe;
+  --ifm-background-color: #080d18;
+  --ifm-background-surface-color: #0f172a;
+  --ifm-navbar-background-color: rgba(8, 13, 24, 0.88);
+  --ifm-footer-background-color: #060a13;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+html {
+  background: #080d18;
+}
+
+body {
+  background: #080d18;
+}
+
+.navbar {
+  border-bottom: 1px solid rgba(103, 232, 249, 0.12);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(1rem);
+}
+
+.navbar__brand {
+  letter-spacing: -0.04em;
+}
+
+.navbar__link {
+  color: #a7b3c7;
+  transition: color 160ms ease;
+}
+
+.navbar__link:hover,
+.navbar__link--active {
+  color: #67e8f9;
+}
+
+.navbar__toggle {
+  border-color: rgba(103, 232, 249, 0.35);
+}
+
+.footer {
+  border-top: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+.footer__title {
+  color: #e2e8f0;
+}
+
+.footer__link-item {
+  color: #94a3b8;
+  transition: color 160ms ease;
+}
+
+.footer__link-item:hover {
+  color: #67e8f9;
 }

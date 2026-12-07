@@ -11,10 +11,16 @@ function HomepageHeader() {
   const {siteConfig} = useDocusaurusContext();
   return (
     <header className={clsx('hero hero--primary', styles.heroBanner)}>
-      <div className="container">
+      <div className={clsx('container', styles.heroInner)}>
+        <div className={styles.heroSignal} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
         <Heading as="h1" className="hero__title">
           {siteConfig.title}
         </Heading>
+        <div className={styles.heroRule} aria-hidden="true" />
       </div>
     </header>
   );
