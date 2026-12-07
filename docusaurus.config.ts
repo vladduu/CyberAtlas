@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 const config: Config = {
   title: 'CyberAtlas',
   tagline: '',
-  favicon: 'img/favicon.ico',
+  favicon: 'img/cyberatlas-mark.svg',
 
   future: {
     v4: true, 

@@ -9,7 +9,7 @@ CyberAtlas is a collection of practical project documentation and guides to secu
 
 ### Explore the documentation
 
-- **Project Documentation** — build notes, hardware details, and software architecture for the Interactive Desktop Clock and Quadruped Spider Robot.
-- **Security Tools** — practical guides for tools such as Wireshark.
+- **Project Documentation** — build notes, hardware details, and software architecture for the projects documented here.
+- **Security Tools** — practical guides for the security tools documented here.
 
 Choose a section from the sidebar to browse the available documentation.

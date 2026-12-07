@@ -15,7 +15,7 @@ const FeatureList: FeatureItem[] = [
     visual: 'projects',
     description: (
       <>
-        Hardware, firmware, and build notes for the Interactive Desktop Clock and Quadruped Spider Robot.
+        Hardware, firmware, and build notes for the projects documented here.
       </>
     ),
   },
@@ -24,7 +24,7 @@ const FeatureList: FeatureItem[] = [
     visual: 'security',
     description: (
       <>
-        Step-by-step guides to the security tools documented here, including Wireshark.
+        Step-by-step guides to the security tools documented here.
       </>
     ),
   },

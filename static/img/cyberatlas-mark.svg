@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>CyberAtlas</title>
+  <defs>
+    <linearGradient id="shield" x1="12" y1="8" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#6d4fc3"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1628"/>
+  <path d="M32 9 49 16v14c0 11.6-7.1 20.1-17 25-9.9-4.9-17-13.4-17-25V16l17-7Z" fill="url(#shield)"/>
+  <path d="M32 15 43 20v10c0 7.7-4.3 13.7-11 17.5C25.3 43.7 21 37.7 21 30V20l11-5Z" fill="#0f2037"/>
+  <path d="M27 32h10M32 25v14" stroke="#67e8f9" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3" fill="#a78bfa"/>
+</svg>

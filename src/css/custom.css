@@ -1,10 +1,9 @@
 /**
  * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * bundles Infima by default. Infima is a CSS framework designed
+ * for content-centric websites.
  */
 
-/* You can override the default Infima variables here. */
 :root {
   --ifm-color-primary: #0891b2;
   --ifm-color-primary-dark: #0e7490;
@@ -13,8 +12,57 @@
   --ifm-color-primary-light: #06b6d4;
   --ifm-color-primary-lighter: #22d3ee;
   --ifm-color-primary-lightest: #a5f3fc;
+  --ifm-background-color: #f5fbff;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: rgba(245, 251, 255, 0.92);
+  --ifm-footer-background-color: #e2f2f7;
+  --ifm-font-color-base: #163047;
+  --ifm-heading-color: #0f2a40;
+  --ifm-color-content: #163047;
+  --ifm-color-content-secondary: #526b80;
+  --ifm-navbar-link-color: #26445c;
+  --ifm-navbar-link-hover-color: #087f9d;
+  --ifm-menu-color: #29445a;
+  --ifm-menu-color-active: #087f9d;
+  --ifm-menu-color-background-active: rgba(8, 145, 178, 0.1);
+  --ifm-toc-link-color: #42637a;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(8, 145, 178, 0.1);
+
+  --site-canvas: #f5fbff;
+  --site-surface: #ffffff;
+  --site-surface-strong: #edf8fc;
+  --site-text: #163047;
+  --site-heading: #0f2a40;
+  --site-muted: #526b80;
+  --site-grid: rgba(8, 145, 178, 0.12);
+  --site-border: rgba(8, 145, 178, 0.24);
+  --site-accent: #0891b2;
+  --site-accent-bright: #0e7490;
+  --site-violet: #6d4fc3;
+  --site-shadow: rgba(25, 72, 96, 0.14);
+  --site-footer-start: #e5f5f9;
+  --site-footer-end: #d7eaf2;
+  --site-footer-text: #163047;
+  --site-footer-muted: #46647d;
+  --site-hero-title-start: #163047;
+  --site-hero-title-mid: #087f9d;
+  --site-hero-title-end: #6d4fc3;
+  --site-hero-bg: #edf9fc;
+  --site-hero-grid: rgba(8, 145, 178, 0.1);
+  --site-hero-glow: rgba(8, 145, 178, 0.16);
+  --site-feature-start: #f5fbff;
+  --site-feature-end: #e9f4f8;
+  --site-card-border-start: rgba(8, 145, 178, 0.42);
+  --site-card-border-end: rgba(109, 79, 195, 0.2);
+  --site-card-bg: rgba(255, 255, 255, 0.94);
+  --site-card-text: #163047;
+  --site-card-muted: #526b80;
+  --site-visual-bg: #dceff5;
+  --site-visual-projects: #e4f6fb;
+  --site-visual-security: #e8effb;
+  --site-visual-grid: rgba(8, 145, 178, 0.12);
+  --site-visual-overlay: rgba(225, 245, 249, 0.68);
 }
 
 [data-theme='dark'] {
@@ -28,21 +76,67 @@
   --ifm-background-color: #080d18;
   --ifm-background-surface-color: #0f172a;
   --ifm-navbar-background-color: rgba(8, 13, 24, 0.88);
-  --ifm-footer-background-color: #060a13;
+  --ifm-footer-background-color: #0e1c31;
+  --ifm-font-color-base: #dbeafe;
+  --ifm-heading-color: #f8fafc;
+  --ifm-color-content: #dbeafe;
+  --ifm-color-content-secondary: #a7b3c7;
+  --ifm-navbar-link-color: #a7b3c7;
+  --ifm-navbar-link-hover-color: #67e8f9;
+  --ifm-menu-color: #a7b3c7;
+  --ifm-menu-color-active: #67e8f9;
+  --ifm-menu-color-background-active: rgba(34, 211, 238, 0.1);
+  --ifm-toc-link-color: #9dc5d5;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+
+  --site-canvas: #080d18;
+  --site-surface: #0f172a;
+  --site-surface-strong: #0b1220;
+  --site-text: #f8fafc;
+  --site-heading: #f8fafc;
+  --site-muted: #a7b3c7;
+  --site-grid: rgba(103, 232, 249, 0.08);
+  --site-border: rgba(103, 232, 249, 0.18);
+  --site-accent: #22d3ee;
+  --site-accent-bright: #67e8f9;
+  --site-violet: #a78bfa;
+  --site-shadow: rgba(0, 0, 0, 0.28);
+  --site-footer-start: #0d1b32;
+  --site-footer-end: #123554;
+  --site-footer-text: #e2f8ff;
+  --site-footer-muted: #9dc5d5;
+  --site-hero-title-start: #f8fafc;
+  --site-hero-title-mid: #67e8f9;
+  --site-hero-title-end: #a78bfa;
+  --site-hero-bg: #080d18;
+  --site-hero-grid: rgba(103, 232, 249, 0.08);
+  --site-hero-glow: rgba(34, 211, 238, 0.1);
+  --site-feature-start: #080d18;
+  --site-feature-end: #0b1220;
+  --site-card-border-start: rgba(103, 232, 249, 0.42);
+  --site-card-border-end: rgba(139, 92, 246, 0.12);
+  --site-card-bg: rgba(15, 23, 42, 0.92);
+  --site-card-text: #f8fafc;
+  --site-card-muted: #a7b3c7;
+  --site-visual-bg: #0b1628;
+  --site-visual-projects: #10152b;
+  --site-visual-security: #0a1a2c;
+  --site-visual-grid: rgba(103, 232, 249, 0.07);
+  --site-visual-overlay: rgba(8, 13, 24, 0.65);
 }
 
-html {
-  background: #080d18;
+html,
+body {
+  background: var(--ifm-background-color);
 }
 
 body {
-  background: #080d18;
+  color: var(--ifm-font-color-base);
 }
 
 .navbar {
-  border-bottom: 1px solid rgba(103, 232, 249, 0.12);
-  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.14);
+  border-bottom: 1px solid var(--site-border);
+  box-shadow: 0 0.75rem 2rem var(--site-shadow);
   backdrop-filter: blur(1rem);
 }
 
@@ -51,32 +145,35 @@ body {
 }
 
 .navbar__link {
-  color: #a7b3c7;
+  color: var(--ifm-navbar-link-color);
   transition: color 160ms ease;
 }
 
 .navbar__link:hover,
 .navbar__link--active {
-  color: #67e8f9;
+  color: var(--ifm-navbar-link-hover-color);
 }
 
 .navbar__toggle {
-  border-color: rgba(103, 232, 249, 0.35);
+  border-color: var(--site-border);
 }
 
 .footer {
-  border-top: 1px solid rgba(103, 232, 249, 0.12);
+  border-top: 1px solid var(--site-border);
+  background: linear-gradient(135deg, var(--site-footer-start), var(--site-footer-end));
+  color: var(--site-footer-text);
 }
 
-.footer__title {
-  color: #e2e8f0;
+.footer__title,
+.footer__copyright {
+  color: var(--site-footer-text);
 }
 
 .footer__link-item {
-  color: #94a3b8;
+  color: var(--site-footer-muted);
   transition: color 160ms ease;
 }
 
 .footer__link-item:hover {
-  color: #67e8f9;
+  color: var(--site-accent-bright);
 }
